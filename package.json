@@ -1,0 +1,20 @@
+{
+  "name": "renamer",
+  "version": "1.0.0",
+  "description": "A CLI tool for batch renaming files",
+  "type": "module",
+  "bin": {
+    "renamer": "./bin/renamer.js"
+  },
+  "main": "./src/renamer.js",
+  "scripts": {
+    "start": "node ./bin/renamer.js"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
