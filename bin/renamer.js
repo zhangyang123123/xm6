@@ -1,11 +1,31 @@
 #!/usr/bin/env node
 
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import chalk from 'chalk';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
 import { renameFiles } from '../src/renamer.js';
+
+if (process.platform === 'win32') {
+  try {
+    execSync('chcp 65001 >nul 2>&1', { stdio: 'ignore' });
+  } catch (e) {}
+  try {
+    if (process.stdout._handle) {
+      process.stdout._handle.setMode && process.stdout._handle.setMode(1);
+    }
+  } catch (e) {}
+}
+
+function parseNumber(value) {
+  const parsed = parseInt(value, 10);
+  if (isNaN(parsed)) {
+    throw new InvalidArgumentError('必须是一个数字');
+  }
+  return parsed;
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,8 +47,8 @@ program
   .option('--replace <text>', '需要替换的文字')
   .option('--with <text>', '替换为该文字（与 --replace 配合使用）')
   .option('--pattern <pattern>', '序号重命名模式，使用 {n} 作为占位符，如 img_{n}')
-  .option('--start <number>', '序号起始值', parseInt, 1)
-  .option('--pad <number>', '序号补零位数', parseInt, 0)
+  .option('--start <number>', '序号起始值', parseNumber, 1)
+  .option('--pad <number>', '序号补零位数', parseNumber, 0)
   .option('--ext <extensions>', '按扩展名过滤，多个扩展名用逗号分隔，如 jpg,png')
   .option('-r, --recursive', '递归处理子目录', false)
   .option('-d, --dry-run', '仅预览将要执行的操作，不真正重命名', false)
